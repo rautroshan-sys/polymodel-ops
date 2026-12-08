@@ -15,9 +15,7 @@ class PredictRequest(BaseModel):
 class PredictResponse(BaseModel):
     intent: str
     confidence: float = Field(..., ge=0.0, le=1.0)
-    route: Literal[
-        "exact_cache", "onnx_fast_path", "semantic_cache", "llm_escalation"
-    ]
+    route: Literal["exact_cache", "onnx_fast_path", "semantic_cache", "llm_escalation"]
     latency_ms: float
     model_version: str
     response_text: str | None = None
