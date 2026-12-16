@@ -1,26 +1,20 @@
-import time
-
 from fastapi import FastAPI
 
+from gateway.onnx_classifier import OnnxIntentClassifier
+from gateway.router import TieredRouter
 from gateway.schemas import PredictRequest, PredictResponse
 
-app = FastAPI(title="PolyModel-Ops Gateway", version="0.1.0")
+app = FastAPI(title="PolyModel-Ops Gateway", version="0.2.0")
+classifier = OnnxIntentClassifier()
+router = TieredRouter(classifier=classifier, confidence_threshold=0.25)
 
 
 @app.get("/health")
 def health_check() -> dict[str, str]:
-    return {"status": "healthy", "version": "0.1.0"}
+    status = "loaded" if classifier.is_ready else "unloaded"
+    return {"status": "healthy", "version": "0.2.0", "classifier": status}
 
 
 @app.post("/v1/predict", response_model=PredictResponse)
 def predict(payload: PredictRequest) -> PredictResponse:
-    start = time.perf_counter()
-    latency_ms = round((time.perf_counter() - start) * 1000, 3)
-    return PredictResponse(
-        intent="oos",
-        confidence=0.0,
-        route="onnx_fast_path",
-        latency_ms=latency_ms,
-        model_version="stub-v0",
-        response_text=f"Received: {payload.query}",
-    )
+    return router.route_query(payload)
