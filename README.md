@@ -20,6 +20,10 @@ Hybrid intent classification and tiered LLM routing gateway.
 
 Queries sent to `POST /v1/predict` pass through four tiers in order. The first tier that can answer returns the response.
 
+![PolyModel-Ops architecture](docs/architecture.png)
+
+The same flow in text-diffable form:
+
 ```mermaid
 flowchart TD
     A([POST /v1/predict]) --> B{Stateless request?<br/>user_id is None}
@@ -107,6 +111,8 @@ polymodel-ops/
 │   ├── schemas.py          # request/response models
 │   ├── llm_escalator.py    # StructuredLLMEscalator
 │   └── semantic_cache.py   # PgVectorSemanticCache
+├── docs/
+│   └── architecture.png
 ├── ml/
 ├── models/
 │   └── distilbert_clinc/
